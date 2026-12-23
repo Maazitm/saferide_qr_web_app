@@ -118,7 +118,7 @@ export default function App() {
         <header className="no-print mb-8 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-slate-800/90 bg-slate-900/70 px-6 py-4 backdrop-blur-xl">
           <div className="flex items-center gap-3.5">
             <img
-              src="/logo.jpg"
+              src="/logo.jpeg"
               alt="SafeRide"
               className="h-12 w-12 rounded-2xl object-cover ring-2 ring-sky-400/50"
             />

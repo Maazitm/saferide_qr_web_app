@@ -4,7 +4,7 @@ React + TypeScript + Vite + Tailwind CSS web app for generating printable SafeRi
 
 ## Setup
 
-1. Copy your existing `logo.jpg` into the `assets/` folder (`assets/logo.jpg`).
+1. Copy your existing `logo.jpeg` into the `assets/` folder (`assets/logo.jpeg`).
 2. Install dependencies:
    ```bash
    npm install

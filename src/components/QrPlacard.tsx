@@ -84,7 +84,7 @@ export const QrPlacard: React.FC<QrPlacardProps> = ({ vehicle }) => {
     return (
       <div className="flex min-h-[430px] flex-col items-center justify-center rounded-3xl border border-dashed border-slate-700/80 bg-slate-900/50 p-8 text-center backdrop-blur">
         <img
-          src="/logo.jpg"
+          src="/logo.jpeg"
           alt="SafeRide logo"
           onError={() => setLogoReady(false)}
           className={`mb-4 h-16 w-16 rounded-2xl object-cover ring-2 ring-sky-400/40 animate-float-slow ${
@@ -105,7 +105,7 @@ export const QrPlacard: React.FC<QrPlacardProps> = ({ vehicle }) => {
         <div className="flex items-center gap-3">
           {logoReady && (
             <img
-              src="/logo.jpg"
+              src="/logo.jpeg"
               alt="SafeRide logo"
               onError={() => setLogoReady(false)}
               className="h-11 w-11 rounded-xl object-cover ring-1 ring-slate-200"

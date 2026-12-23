@@ -1,1 +1,1 @@
-Copy your logo.jpg file here (from saferide_qr_web/logo.jpg) so Vite serves it at /logo.jpg.
+Copy your logo.jpeg file here (from saferide_qr_web/logo.jpeg) so Vite serves it at /logo.jpeg.
