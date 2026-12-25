@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from 'react';
 import {
   Github,
@@ -12,18 +11,14 @@ import {
 import { QrPlacard } from './components/QrPlacard';
 import type { VehicleRecord, VehicleType } from './types/vehicle';
 
-// GitHub Pages / Vite base path
 const BASE_URL = import.meta.env.BASE_URL;
 
-// Local storage keys
 const STORAGE_KEY = 'saferide_placards_editorial_v1';
 const AUTH_KEY = 'saferide_auth_session_v1';
 
-// Demo admin credentials
 const ALLOWED_EMAIL = 'sampada@gmail.com';
 const ALLOWED_PASS = 'Admin@123';
 
-// Public assets (assets folder is configured as Vite publicDir)
 const LOGO_URL = `${BASE_URL}logo.png`;
 
 type PageTab = 'studio' | 'about' | 'team';
@@ -53,6 +48,13 @@ const TEAM_MEMBERS = [
   },
 ];
 
+function createRecordId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `sr_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+}
+
 export default function App() {
   const [authed, setAuthed] = useState<boolean>(() => {
     try {
@@ -74,36 +76,28 @@ export default function App() {
   const [photo, setPhoto] = useState('');
   const [status, setStatus] = useState('');
 
-  const [activeVehicle, setActiveVehicle] =
-    useState<VehicleRecord | null>(null);
-
+  const [activeVehicle, setActiveVehicle] = useState<VehicleRecord | null>(null);
   const [history, setHistory] = useState<VehicleRecord[]>([]);
   const [idMap, setIdMap] = useState<Record<string, string>>({});
 
-  // Load locally saved QR placards
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-
       if (!raw) return;
 
       const parsed = JSON.parse(raw) as VehicleRecord[];
-
       setHistory(parsed);
 
       const map: Record<string, string> = {};
-
       for (const item of parsed) {
         map[item.number] = item.id;
       }
-
       setIdMap(map);
     } catch {
       // Ignore storage errors
     }
   }, []);
 
-  // Admin login
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -125,7 +119,6 @@ export default function App() {
     }
   };
 
-  // Logout
   const handleLogout = () => {
     setAuthed(false);
     setPassword('');
@@ -138,15 +131,26 @@ export default function App() {
     }
   };
 
-  // Generate QR placard
+  const handlePhotoFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setPhoto(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleCreateQr = (e: React.FormEvent) => {
     e.preventDefault();
 
     const cleanNumber = number.toUpperCase().trim();
-
     if (!cleanNumber) return;
 
-    const id = idMap[cleanNumber] ?? crypto.randomUUID();
+    const id = idMap[cleanNumber] ?? createRecordId();
 
     setIdMap((prev) => ({
       ...prev,
@@ -157,7 +161,7 @@ export default function App() {
       id,
       type,
       number: cleanNumber,
-      driver: driver.trim(),
+      driver: driver.trim() || 'Driver',
       phone: phone.trim(),
       photo: photo.trim(),
       createdAt: new Date().toISOString(),
@@ -182,24 +186,20 @@ export default function App() {
     setStatus('QR placard generated locally.');
   };
 
-  // Card hover tilt
   const handleCardTilt = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== 'mouse') return;
 
     const rect = e.currentTarget.getBoundingClientRect();
-
     const dx = (e.clientX - rect.left) / rect.width - 0.5;
     const dy = (e.clientY - rect.top) / rect.height - 0.5;
 
-    e.currentTarget.style.transform =
-      `translateY(-4px) rotateX(${(-dy * 8).toFixed(2)}deg) rotateY(${(dx * 8).toFixed(2)}deg)`;
+    e.currentTarget.style.transform = `translateY(-4px) rotateX(${(-dy * 8).toFixed(2)}deg) rotateY(${(dx * 8).toFixed(2)}deg)`;
   };
 
   const resetCardTilt = (e: React.PointerEvent<HTMLDivElement>) => {
     e.currentTarget.style.transform = '';
   };
 
-  // Login screen
   if (!authed) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#f6f4ee] px-4 text-[#123524]">
@@ -213,12 +213,10 @@ export default function App() {
               alt="SafeRide"
               className="h-10 w-10 rounded border border-[#d8d3c5] object-cover"
             />
-
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#4b5563]">
                 SafeRide · Operator Sign In
               </p>
-
               <h1 className="font-editorial text-2xl font-bold text-[#123524]">
                 Welcome back
               </h1>
@@ -230,7 +228,6 @@ export default function App() {
               <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-[#4b5563]">
                 Email
               </label>
-
               <input
                 type="email"
                 required
@@ -244,7 +241,6 @@ export default function App() {
               <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-[#4b5563]">
                 Password
               </label>
-
               <input
                 type="password"
                 required
@@ -276,7 +272,6 @@ export default function App() {
     );
   }
 
-  // Main application
   return (
     <div className="min-h-screen bg-[#f6f4ee] text-[#123524]">
       <header className="no-print sticky top-0 z-20 border-b border-[#d8d3c5] bg-[#f6f4ee]/95 backdrop-blur">
@@ -291,7 +286,6 @@ export default function App() {
               alt="SafeRide"
               className="h-9 w-9 rounded border border-[#d8d3c5] object-cover"
             />
-
             <span className="font-editorial text-xl font-bold text-[#123524]">
               SafeRide QR
             </span>
@@ -309,11 +303,7 @@ export default function App() {
                     : 'text-[#4b5563] hover:text-[#123524]'
                 }`}
               >
-                {item === 'studio'
-                  ? 'QR Studio'
-                  : item === 'about'
-                    ? 'About'
-                    : 'Team'}
+                {item === 'studio' ? 'QR Studio' : item === 'about' ? 'About' : 'Team'}
               </button>
             ))}
 
@@ -330,22 +320,18 @@ export default function App() {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        {/* QR Studio */}
         {tab === 'studio' && (
           <section className="animate-rise">
             <div className="mb-8 border-b border-[#d8d3c5] pb-6">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#4b5563]">
                 Passenger Safety · Vehicle Placard Generator
               </p>
-
               <h1 className="font-editorial mt-2 text-4xl font-bold tracking-tight text-[#123524] sm:text-5xl">
-                A clearer way to verify{' '}
-                <span className="italic">every ride.</span>
+                A clearer way to verify <span className="italic">every ride.</span>
               </h1>
-
               <p className="mt-2 max-w-2xl text-sm text-[#4b5563]">
-                Create high-contrast QR placards for cabs, autos, and buses
-                with instant PNG export and print layout.
+                Create high-contrast QR placards for cabs, autos, and buses with
+                instant PNG export and print layout.
               </p>
             </div>
 
@@ -359,12 +345,9 @@ export default function App() {
                     <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-[#4b5563]">
                       Vehicle Type
                     </label>
-
                     <select
                       value={type}
-                      onChange={(e) =>
-                        setType(e.target.value as VehicleType)
-                      }
+                      onChange={(e) => setType(e.target.value as VehicleType)}
                       className="w-full border border-[#d8d3c5] bg-[#f6f4ee] px-3.5 py-2.5 text-sm text-[#123524] focus:border-[#123524] focus:outline-none"
                     >
                       <option value="Cab">Cab</option>
@@ -377,12 +360,11 @@ export default function App() {
                     <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-[#4b5563]">
                       Vehicle Number
                     </label>
-
                     <input
                       required
                       value={number}
                       onChange={(e) => setNumber(e.target.value)}
-                      placeholder="MH 12 AB 1234"
+                      placeholder="MH 26 BB 0249"
                       className="w-full border border-[#d8d3c5] bg-[#f6f4ee] px-3.5 py-2.5 text-sm uppercase text-[#123524] focus:border-[#123524] focus:outline-none"
                     />
                   </div>
@@ -393,9 +375,7 @@ export default function App() {
                     <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-[#4b5563]">
                       Driver Name
                     </label>
-
                     <input
-                      required
                       maxLength={60}
                       value={driver}
                       onChange={(e) => setDriver(e.target.value)}
@@ -408,31 +388,32 @@ export default function App() {
                     <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-[#4b5563]">
                       Driver Mobile
                     </label>
-
                     <input
-                      type="tel"
-                      required
-                      pattern="\\+?[0-9]{10,13}"
+                      type="text"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      placeholder="+919876543210"
+                      placeholder="Any format (optional)"
                       className="w-full border border-[#d8d3c5] bg-[#f6f4ee] px-3.5 py-2.5 text-sm text-[#123524] focus:border-[#123524] focus:outline-none"
                     />
                   </div>
                 </div>
 
-                <div>
+                <div className="space-y-2">
                   <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-[#4b5563]">
-                    Driver Photo URL (optional)
+                    Driver Photo URL or Upload (optional)
                   </label>
-
                   <input
-                    type="url"
-                    maxLength={200}
+                    type="text"
                     value={photo}
                     onChange={(e) => setPhoto(e.target.value)}
                     placeholder="https://example.com/driver.jpg"
                     className="w-full border border-[#d8d3c5] bg-[#f6f4ee] px-3.5 py-2.5 text-sm text-[#123524] focus:border-[#123524] focus:outline-none"
+                  />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handlePhotoFile}
+                    className="block w-full text-xs text-[#4b5563]"
                   />
                 </div>
 
@@ -459,7 +440,6 @@ export default function App() {
                       <History className="h-3.5 w-3.5" />
                       Recent Placards
                     </div>
-
                     <div className="flex flex-wrap gap-2">
                       {history.map((item) => (
                         <button
@@ -490,68 +470,51 @@ export default function App() {
           </section>
         )}
 
-        {/* About */}
         {tab === 'about' && (
           <section className="animate-rise max-w-3xl space-y-6">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#4b5563]">
               Who We Are
             </p>
-
             <h1 className="font-editorial text-4xl font-bold text-[#123524]">
               Your SafeRide Verification Solution
             </h1>
-
             <p className="text-base leading-relaxed text-[#4b5563]">
               Built for daily commuters, schools, and local fleet operators,
               SafeRide QR Studio produces legible cabin placards so riders can
               check vehicle and driver details before boarding.
             </p>
-
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="border border-[#d8d3c5] bg-white p-5">
                 <ShieldCheck className="mb-2 h-5 w-5 text-[#123524]" />
-
-                <h2 className="font-semibold text-[#123524]">
-                  Zero-Database Mode
-                </h2>
-
+                <h2 className="font-semibold text-[#123524]">Zero-Database Mode</h2>
                 <p className="mt-1 text-sm text-[#4b5563]">
-                  Works offline/locally without requiring external database
-                  setup during dispatch.
+                  Works offline/locally without requiring external database setup
+                  during dispatch.
                 </p>
               </div>
-
               <div className="border border-[#d8d3c5] bg-white p-5">
                 <QrCode className="mb-2 h-5 w-5 text-[#b45309]" />
-
-                <h2 className="font-semibold text-[#123524]">
-                  Print-Ready Output
-                </h2>
-
+                <h2 className="font-semibold text-[#123524]">Print-Ready Output</h2>
                 <p className="mt-1 text-sm text-[#4b5563]">
-                  Exports crisp PNG placards and clean print sheets for
-                  vehicle windows.
+                  Exports crisp PNG placards and clean print sheets for vehicle
+                  windows.
                 </p>
               </div>
             </div>
           </section>
         )}
 
-        {/* Team */}
         {tab === 'team' && (
           <section className="animate-rise">
             <div className="mb-8 border-b border-[#d8d3c5] pb-5">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#4b5563]">
                 The People Behind It
               </p>
-
               <h1 className="font-editorial mt-1 text-4xl font-bold text-[#123524]">
                 Our Team
               </h1>
-
               <p className="mt-2 text-sm text-[#4b5563]">
-                The builders behind SafeRide and student-focused software
-                tools.
+                The builders behind SafeRide and student-focused software tools.
               </p>
             </div>
 
@@ -575,11 +538,9 @@ export default function App() {
                   <h2 className="font-editorial text-xl font-bold text-[#123524]">
                     {member.name}
                   </h2>
-
                   <p className="text-xs font-semibold uppercase tracking-wider text-[#b45309]">
                     {member.role}
                   </p>
-
                   <p className="mt-3 text-sm leading-relaxed text-[#4b5563]">
                     {member.bio}
                   </p>
@@ -594,7 +555,6 @@ export default function App() {
                     >
                       <Github className="h-4 w-4" />
                     </a>
-
                     {member.instagram && (
                       <a
                         href={member.instagram}
